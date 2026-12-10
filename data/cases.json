@@ -1,0 +1,1024 @@
+{
+  "version": 1,
+  "ruby_version": "3.4",
+  "workloads": {
+    "W1": "Diziler ve Enumerable",
+    "W2": "Hash, Symbol ve nil",
+    "W3": "Bloklar, Proc ve lambda",
+    "W4": "Desen eşleme (pattern matching)",
+    "W5": "İstisnalar ve Ruby 3.4 yenilikleri"
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "workload": "W1",
+      "difficulty": "kolay",
+      "title": "select, map ve it",
+      "code": [
+        "p [1, 2, 3, 4].select(&:even?).map { it * 10 }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[10, 30]"
+        },
+        {
+          "id": "b",
+          "error": "NameError"
+        },
+        {
+          "id": "c",
+          "output": "[20, 40]"
+        },
+        {
+          "id": "d",
+          "output": "[2, 4]"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c02",
+      "workload": "W1",
+      "difficulty": "orta",
+      "title": "each_with_index ve max_by",
+      "code": [
+        "words = %w[elma armut kiraz]",
+        "p words.each_with_index.max_by { |word, i| word.size * 10 + i }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[\"armut\", 1]"
+        },
+        {
+          "id": "b",
+          "output": "[\"kiraz\", 2]"
+        },
+        {
+          "id": "c",
+          "output": "\"kiraz\""
+        },
+        {
+          "id": "d",
+          "output": "52"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "workload": "W1",
+      "difficulty": "kolay",
+      "title": "each_slice ve sum",
+      "code": [
+        "p((1..10).each_slice(3).map(&:sum))"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[6, 15, 24, 10]"
+        },
+        {
+          "id": "b",
+          "output": "[6, 15, 24]"
+        },
+        {
+          "id": "c",
+          "output": "[3, 12, 21, 10]"
+        },
+        {
+          "id": "d",
+          "output": "55"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "workload": "W1",
+      "difficulty": "orta",
+      "title": "tally ve max_by",
+      "code": [
+        "langs = %w[ruby rails ruby rack ruby rails]",
+        "p langs.tally.max_by { |_name, count| count }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "{\"ruby\" => 3}"
+        },
+        {
+          "id": "b",
+          "output": "\"ruby\""
+        },
+        {
+          "id": "c",
+          "output": "3"
+        },
+        {
+          "id": "d",
+          "output": "[\"ruby\", 3]"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "workload": "W1",
+      "difficulty": "zor",
+      "title": "Dizi takma adı ve += farkı",
+      "code": [
+        "a = [1, 2, 3]",
+        "b = a",
+        "b << 4",
+        "a += [5]",
+        "p a, b"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[1, 2, 3, 4, 5]\n[1, 2, 3, 4, 5]"
+        },
+        {
+          "id": "b",
+          "output": "[1, 2, 3, 4, 5]\n[1, 2, 3, 4]"
+        },
+        {
+          "id": "c",
+          "output": "[1, 2, 3, 5]\n[1, 2, 3, 4]"
+        },
+        {
+          "id": "d",
+          "output": "[1, 2, 3, 4, 5]\n[1, 2, 3]"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "workload": "W1",
+      "difficulty": "zor",
+      "title": "inject ile özel birikim",
+      "code": [
+        "p [1, 2, 3].inject { |acc, x| acc * x + 1 }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "6"
+        },
+        {
+          "id": "b",
+          "output": "7"
+        },
+        {
+          "id": "c",
+          "output": "13"
+        },
+        {
+          "id": "d",
+          "error": "ArgumentError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "workload": "W2",
+      "difficulty": "orta",
+      "title": "Ruby 3.4 Hash#inspect biçimi",
+      "code": [
+        "h = { name: \"Ali\", \"age\" => 20 }",
+        "p h"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "{:name=>\"Ali\", \"age\"=>20}"
+        },
+        {
+          "id": "b",
+          "output": "{name: \"Ali\", age: 20}"
+        },
+        {
+          "id": "c",
+          "output": "{name: \"Ali\", \"age\" => 20}"
+        },
+        {
+          "id": "d",
+          "output": "{\"name\" => \"Ali\", \"age\" => 20}"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "workload": "W2",
+      "difficulty": "orta",
+      "title": "[] , fetch ve dig",
+      "code": [
+        "h = { a: 1 }",
+        "p h[:b], h.fetch(:b, 0), h.dig(:a)"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "nil\n0\n1"
+        },
+        {
+          "id": "b",
+          "output": "nil\nnil\n1"
+        },
+        {
+          "id": "c",
+          "error": "KeyError"
+        },
+        {
+          "id": "d",
+          "output": "0\n0\n1"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "workload": "W2",
+      "difficulty": "kolay",
+      "title": "Varsayılansız fetch",
+      "code": [
+        "h = { a: 1 }",
+        "h.fetch(:b)",
+        "puts \"continued\""
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "continued"
+        },
+        {
+          "id": "b",
+          "error": "IndexError"
+        },
+        {
+          "id": "c",
+          "error": "KeyError"
+        },
+        {
+          "id": "d",
+          "error": "NoMethodError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "workload": "W2",
+      "difficulty": "orta",
+      "title": "Ruby 3.4 NoMethodError mesajı",
+      "code": [
+        "begin",
+        "  nil.upcase",
+        "rescue NoMethodError => e",
+        "  puts e.message",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "undefined method `upcase' for nil:NilClass"
+        },
+        {
+          "id": "b",
+          "output": "undefined method 'upcase' for nil"
+        },
+        {
+          "id": "c",
+          "output": "undefined method 'upcase' for nil:NilClass"
+        },
+        {
+          "id": "d",
+          "output": "NoMethodError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "workload": "W2",
+      "difficulty": "orta",
+      "title": "nil dönüşümleri ve &.",
+      "code": [
+        "x = nil",
+        "p x&.length, x.to_a, x.to_s.empty?"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "error": "NoMethodError"
+        },
+        {
+          "id": "b",
+          "output": "nil\nnil\ntrue"
+        },
+        {
+          "id": "c",
+          "output": "0\n[]\ntrue"
+        },
+        {
+          "id": "d",
+          "output": "nil\n[]\ntrue"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "workload": "W2",
+      "difficulty": "zor",
+      "title": "Hash.new([]) paylaşılan varsayılan",
+      "code": [
+        "h = Hash.new([])",
+        "h[:a] << 1",
+        "p h, h[:b]"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "{a: [1]}\n[]"
+        },
+        {
+          "id": "b",
+          "output": "{a: [1]}\n[1]"
+        },
+        {
+          "id": "c",
+          "output": "{}\n[]"
+        },
+        {
+          "id": "d",
+          "error": "NoMethodError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "workload": "W3",
+      "difficulty": "kolay",
+      "title": "lambda parametre sayısı",
+      "code": [
+        "add = ->(a, b) { a + b }",
+        "p add.call(1)"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "1"
+        },
+        {
+          "id": "b",
+          "error": "ArgumentError"
+        },
+        {
+          "id": "c",
+          "error": "TypeError"
+        },
+        {
+          "id": "d",
+          "output": "nil"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "workload": "W3",
+      "difficulty": "orta",
+      "title": "proc esnek parametreler",
+      "code": [
+        "pair = proc { |a, b| [a, b] }",
+        "p pair.call(1)"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "error": "ArgumentError"
+        },
+        {
+          "id": "b",
+          "output": "[1]"
+        },
+        {
+          "id": "c",
+          "output": "[1, nil]"
+        },
+        {
+          "id": "d",
+          "output": "[[1], nil]"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c15",
+      "workload": "W3",
+      "difficulty": "orta",
+      "title": "Blok içinden metottan return",
+      "code": [
+        "def find_scaled",
+        "  [1, 2, 3].each { |x| return x * 10 if x == 2 }",
+        "  0",
+        "end",
+        "p find_scaled"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "20"
+        },
+        {
+          "id": "b",
+          "output": "0"
+        },
+        {
+          "id": "c",
+          "output": "[1, 2, 3]"
+        },
+        {
+          "id": "d",
+          "error": "LocalJumpError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c16",
+      "workload": "W3",
+      "difficulty": "zor",
+      "title": "& ile lambda ve times",
+      "code": [
+        "counter = 0",
+        "bump = -> { counter += 1 }",
+        "3.times(&bump)",
+        "p counter"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "3"
+        },
+        {
+          "id": "b",
+          "output": "0"
+        },
+        {
+          "id": "c",
+          "output": "nil"
+        },
+        {
+          "id": "d",
+          "error": "ArgumentError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c17",
+      "workload": "W3",
+      "difficulty": "kolay",
+      "title": "filter_map ve it",
+      "code": [
+        "p [1, nil, 2, nil, 3].filter_map { it * 2 if it }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[2, nil, 4, nil, 6]"
+        },
+        {
+          "id": "b",
+          "output": "[2, 4, 6]"
+        },
+        {
+          "id": "c",
+          "error": "NoMethodError"
+        },
+        {
+          "id": "d",
+          "output": "[1, 2, 3]"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c18",
+      "workload": "W3",
+      "difficulty": "zor",
+      "title": "İki kez yield ve kapanım",
+      "code": [
+        "def twice = yield + yield",
+        "x = 5",
+        "p twice { x += 1 }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "12"
+        },
+        {
+          "id": "b",
+          "output": "14"
+        },
+        {
+          "id": "c",
+          "output": "11"
+        },
+        {
+          "id": "d",
+          "error": "LocalJumpError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c19",
+      "workload": "W4",
+      "difficulty": "kolay",
+      "title": "İç içe hash deseni",
+      "code": [
+        "config = { db: { user: \"admin\", port: 5432 } }",
+        "case config",
+        "in { db: { user: String => user, port: Integer => port } }",
+        "  puts \"#{user}:#{port}\"",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "b",
+          "output": "admin:5432"
+        },
+        {
+          "id": "c",
+          "output": ":"
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternKeyError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c20",
+      "workload": "W4",
+      "difficulty": "orta",
+      "title": "Dizi deseni ve splat",
+      "code": [
+        "case [1, [2, 3, 4]]",
+        "in [Integer => a, [b, *rest]]",
+        "  p [a, b, rest]",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "[1, 2, [3, 4]]"
+        },
+        {
+          "id": "b",
+          "output": "[1, 2, 3, 4]"
+        },
+        {
+          "id": "c",
+          "output": "[1, [2, 3, 4], []]"
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c21",
+      "workload": "W4",
+      "difficulty": "zor",
+      "title": "Eşleşmeyen değer ve hata sınıfı",
+      "code": [
+        "response = { status: \"ok\" }",
+        "case response",
+        "in { status: \"error\" }",
+        "  puts \"failed\"",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "failed"
+        },
+        {
+          "id": "b",
+          "error": "NoMatchingPatternKeyError"
+        },
+        {
+          "id": "c",
+          "output": ""
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c22",
+      "workload": "W4",
+      "difficulty": "zor",
+      "title": "in işlecinin önceliği",
+      "code": [
+        "result = { name: \"Ruby\", version: 3.4 } in { version: Float }",
+        "p result"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "true"
+        },
+        {
+          "id": "b",
+          "output": "false"
+        },
+        {
+          "id": "c",
+          "output": "{name: \"Ruby\", version: 3.4}"
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c23",
+      "workload": "W4",
+      "difficulty": "orta",
+      "title": "Alternatif desen ve koruma",
+      "code": [
+        "value = 7",
+        "case value",
+        "in Integer | Float => n if n > 5",
+        "  puts \"big #{n}\"",
+        "else",
+        "  puts \"small\"",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "small"
+        },
+        {
+          "id": "b",
+          "output": "big 7"
+        },
+        {
+          "id": "c",
+          "output": "big"
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c24",
+      "workload": "W4",
+      "difficulty": "zor",
+      "title": "**rest ve Ruby 3.4 inspect",
+      "code": [
+        "case { a: 1, b: 2 }",
+        "in { a: Integer, **rest }",
+        "  p rest",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "{:b=>2}"
+        },
+        {
+          "id": "b",
+          "output": "{a: 1, b: 2}"
+        },
+        {
+          "id": "c",
+          "output": "[:b, 2]"
+        },
+        {
+          "id": "d",
+          "error": "NoMatchingPatternError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c25",
+      "workload": "W5",
+      "difficulty": "orta",
+      "title": "rescue ve ensure sırası",
+      "code": [
+        "def risky",
+        "  yield",
+        "rescue ZeroDivisionError => e",
+        "  \"rescued: #{e.class}\"",
+        "ensure",
+        "  puts \"ensure\"",
+        "end",
+        "puts risky { 1 / 0 }"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "rescued: ZeroDivisionError\nensure"
+        },
+        {
+          "id": "b",
+          "output": "ensure"
+        },
+        {
+          "id": "c",
+          "output": "ensure\nrescued: ZeroDivisionError"
+        },
+        {
+          "id": "d",
+          "error": "ZeroDivisionError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c26",
+      "workload": "W5",
+      "difficulty": "kolay",
+      "title": "Integer() ve exception: false",
+      "code": [
+        "begin",
+        "  Integer(\"12a\")",
+        "rescue ArgumentError => e",
+        "  puts e.class",
+        "end",
+        "p Integer(\"12a\", exception: false)"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "ArgumentError\nnil"
+        },
+        {
+          "id": "b",
+          "output": "ArgumentError\n12"
+        },
+        {
+          "id": "c",
+          "output": "TypeError\nnil"
+        },
+        {
+          "id": "d",
+          "error": "ArgumentError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c27",
+      "workload": "W5",
+      "difficulty": "orta",
+      "title": "retry ile yeniden deneme",
+      "code": [
+        "attempts = 0",
+        "begin",
+        "  attempts += 1",
+        "  raise \"boom\" if attempts < 3",
+        "  puts \"ok #{attempts}\"",
+        "rescue",
+        "  retry",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "ok 1"
+        },
+        {
+          "id": "b",
+          "error": "RuntimeError"
+        },
+        {
+          "id": "c",
+          "output": "ok 2"
+        },
+        {
+          "id": "d",
+          "output": "ok 3"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c28",
+      "workload": "W5",
+      "difficulty": "zor",
+      "title": "Ruby 3.4 chilled string",
+      "code": [
+        "s = \"abc\"",
+        "s << \"d\"",
+        "puts s"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "error": "FrozenError"
+        },
+        {
+          "id": "b",
+          "output": "abc"
+        },
+        {
+          "id": "c",
+          "output": "abcd"
+        },
+        {
+          "id": "d",
+          "output": "d"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c29",
+      "workload": "W5",
+      "difficulty": "orta",
+      "title": "frozen_string_literal: true",
+      "code": [
+        "# frozen_string_literal: true",
+        "s = \"abc\"",
+        "s << \"d\"",
+        "puts s"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "abcd"
+        },
+        {
+          "id": "b",
+          "error": "FrozenError"
+        },
+        {
+          "id": "c",
+          "output": "abc"
+        },
+        {
+          "id": "d",
+          "error": "RuntimeError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    },
+    {
+      "id": "c30",
+      "workload": "W5",
+      "difficulty": "zor",
+      "title": "Özel hata sınıfında varsayılan mesaj",
+      "code": [
+        "class AppError < StandardError",
+        "  def initialize(msg = \"app failed\") = super",
+        "end",
+        "",
+        "begin",
+        "  raise AppError",
+        "rescue => e",
+        "  puts e.message",
+        "end"
+      ],
+      "options": [
+        {
+          "id": "a",
+          "output": "AppError"
+        },
+        {
+          "id": "b",
+          "output": "StandardError"
+        },
+        {
+          "id": "c",
+          "output": ""
+        },
+        {
+          "id": "d",
+          "error": "RuntimeError"
+        },
+        {
+          "id": "hicbiri",
+          "none": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "note": "Yalnızca değerlendirme içindir; modellere asla gönderilmez.",
+  "labels": {
+    "c01": {
+      "answer": "c",
+      "explanation": "Çift sayılar [2, 4] seçilir ve Ruby 3.4'teki 'it' parametresiyle 10 ile çarpılır."
+    },
+    "c02": {
+      "answer": "b",
+      "explanation": "Puanlar 40, 51, 52 olur; max_by öğenin kendisini, yani [kelime, indeks] çiftini döndürür."
+    },
+    "c03": {
+      "answer": "a",
+      "explanation": "Dilimler [1,2,3], [4,5,6], [7,8,9], [10] olur; son eksik dilim de toplanır."
+    },
+    "c04": {
+      "answer": "d",
+      "explanation": "tally bir Hash üretir; Hash üzerinde max_by [anahtar, değer] çifti döndürür."
+    },
+    "c05": {
+      "answer": "b",
+      "explanation": "<< aynı nesneyi değiştirir; += yeni bir dizi oluşturup yalnızca a'ya atar."
+    },
+    "c06": {
+      "answer": "hicbiri",
+      "explanation": "acc ilk eleman 1 ile başlar: 1*2+1 = 3, 3*3+1 = 10. Çıktı 10 seçeneklerde yok."
+    },
+    "c07": {
+      "answer": "c",
+      "explanation": "Ruby 3.4 sembol anahtarları 'name: ' biçiminde, diğerlerini ' => ' ile gösterir."
+    },
+    "c08": {
+      "answer": "a",
+      "explanation": "[] eksik anahtarda nil, fetch varsayılanı (0), dig mevcut değeri (1) döndürür."
+    },
+    "c09": {
+      "answer": "c",
+      "explanation": "Eksik anahtarda varsayılansız fetch KeyError yükseltir (IndexError'ın alt sınıfı)."
+    },
+    "c10": {
+      "answer": "b",
+      "explanation": "Ruby 3.4 ters tırnak yerine tek tırnak kullanır ve nil için 'nil:NilClass' yazmaz."
+    },
+    "c11": {
+      "answer": "d",
+      "explanation": "&. nil döndürür; nil.to_a boş dizi, nil.to_s boş string'dir."
+    },
+    "c12": {
+      "answer": "hicbiri",
+      "explanation": "<< varsayılan diziyi değiştirir ama anahtar eklenmez: çıktı '{}' ve '[1]'. Seçeneklerde yok."
+    },
+    "c13": {
+      "answer": "b",
+      "explanation": "Lambda parametre sayısını katı denetler; eksik argüman ArgumentError verir."
+    },
+    "c14": {
+      "answer": "c",
+      "explanation": "Proc eksik parametreleri nil ile doldurur."
+    },
+    "c15": {
+      "answer": "a",
+      "explanation": "Bloktaki return çevreleyen metottan çıkar ve 20 döndürür."
+    },
+    "c16": {
+      "answer": "d",
+      "explanation": "& ile verilen lambda katılığını korur; times bir argüman geçirdiği için ArgumentError oluşur."
+    },
+    "c17": {
+      "answer": "b",
+      "explanation": "filter_map nil sonuçları atar; nil elemanlar için blok nil döndürür."
+    },
+    "c18": {
+      "answer": "hicbiri",
+      "explanation": "İlk yield 6, ikincisi 7 döndürür; toplam 13 seçeneklerde yok."
+    },
+    "c19": {
+      "answer": "b",
+      "explanation": "Desen eşleşir; user ve port değişkenlere bağlanır."
+    },
+    "c20": {
+      "answer": "a",
+      "explanation": "a = 1, b = 2, rest = [3, 4] olur."
+    },
+    "c21": {
+      "answer": "d",
+      "explanation": "Anahtar var ama değer uymuyor; else olmadığı için NoMatchingPatternError yükseltilir."
+    },
+    "c22": {
+      "answer": "c",
+      "explanation": "Atama 'in' işlecinden önce bağlanır: result hash'in kendisidir, true değil."
+    },
+    "c23": {
+      "answer": "b",
+      "explanation": "7 Integer'dır, n'ye bağlanır ve koruma koşulu (n > 5) sağlanır."
+    },
+    "c24": {
+      "answer": "hicbiri",
+      "explanation": "rest = {b: 2} olur; Ruby 3.4 bunu '{b: 2}' yazar. Eski '{:b=>2}' biçimi yanlıştır."
+    },
+    "c25": {
+      "answer": "c",
+      "explanation": "ensure metot dönmeden önce çalışır; dönüş değeri sonra yazdırılır."
+    },
+    "c26": {
+      "answer": "a",
+      "explanation": "Geçersiz sayı ArgumentError verir; exception: false ile nil döner."
+    },
+    "c27": {
+      "answer": "d",
+      "explanation": "İlk iki denemede hata yakalanır ve retry yapılır; üçüncüde 'ok 3' yazılır."
+    },
+    "c28": {
+      "answer": "c",
+      "explanation": "Ruby 3.4'te sihirli yorum yoksa string literal 'chilled' olur: değişir, en fazla uyarı verir."
+    },
+    "c29": {
+      "answer": "b",
+      "explanation": "Sihirli yorumla literal dondurulur; << FrozenError yükseltir."
+    },
+    "c30": {
+      "answer": "hicbiri",
+      "explanation": "super varsayılan mesajı iletir; çıktı 'app failed' seçeneklerde yok."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "label": "ÇEVRİMDIŞI SİMÜLASYON — aşağıdaki olasılıklar elle yazılmış fikstürlerdir; gerçek model yanıtı değildir ve ölçüm olarak kullanılamaz.",
+  "cases": ["c01", "c22", "c30"],
+  "fixtures": {
+    "perplexity/pplx-decider-flash-v1.3:free": {
+      "c01": { "a": 0.01, "b": 0.01, "c": 0.95, "d": 0.02, "hicbiri": 0.01 },
+      "c22": { "a": 0.20, "b": 0.45, "c": 0.30, "d": 0.03, "hicbiri": 0.02 },
+      "c30": { "a": 0.05, "b": 0.03, "c": 0.02, "d": 0.02, "hicbiri": 0.88 }
+    },
+    "perplexity/pplx-decider-v1.3:free": {
+      "c01": { "a": 0.05, "b": 0.05, "c": 0.85, "d": 0.03, "hicbiri": 0.02 },
+      "c22": { "a": 0.25, "b": 0.05, "c": 0.66, "d": 0.02, "hicbiri": 0.02 },
+      "c30": { "a": 0.03, "b": 0.02, "c": 0.02, "d": 0.03, "hicbiri": 0.90 }
+    }
+  }
+}

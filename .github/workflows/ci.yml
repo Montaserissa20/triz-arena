@@ -19,7 +19,13 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.4"
-      # Offline tests only: no secrets are provided to this workflow.
-      - name: Run offline Minitest suite
+      # Offline only: no secrets are provided to this workflow.
+      - name: Run offline Minitest suite (both assignments)
         shell: bash
         run: ruby -w -e 'Dir.glob("test/test_*.rb").sort.each { |f| require File.expand_path(f) }'
+      - name: Verify gold labels by execution
+        shell: bash
+        run: ruby uygulama.rb --verify-data
+      - name: Offline simulation demo
+        shell: bash
+        run: ruby uygulama.rb --demo-offline --plain

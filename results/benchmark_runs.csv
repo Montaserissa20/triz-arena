@@ -1,0 +1,16 @@
+run_id,run_index,order,position,strategy,strategy_name,mode,status,error,threshold,primary_model,secondary_model,total,correct,incorrect,abstained,accuracy_pct,answered_accuracy_pct,coverage_pct,elapsed_ms,amortized_ms_per_case,inference_ms,requests,failed_requests,model_case_evaluations,escalations,escalation_rate_pct,input_tokens,output_tokens,reported_cost,cost_reported
+r1,1,A>B>C,1,A,Tek model,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,15,15,0,50.0,50.0,100.0,300.8,10.0,297.5,1,0,30,0,0.0,3821,30,0,true
+r1,1,A>B>C,2,B,Tam çoklu oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,20,9,1,66.67,68.97,96.67,779.5,26.0,773.7,2,0,60,30,100.0,7642,60,0,true
+r1,1,A>B>C,3,C,Uyarlanabilir oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,17,12,1,56.67,58.62,96.67,715.1,23.8,695.4,2,0,40,10,33.33,5171,40,0,true
+r2,2,B>C>A,1,B,Tam çoklu oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,20,9,1,66.67,68.97,96.67,813.5,27.1,808.7,2,0,60,30,100.0,7642,60,0,true
+r2,2,B>C>A,2,C,Uyarlanabilir oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,17,12,1,56.67,58.62,96.67,655.4,21.8,641.9,2,0,40,10,33.33,5171,40,0,true
+r2,2,B>C>A,3,A,Tek model,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,15,15,0,50.0,50.0,100.0,298.1,9.9,295.5,1,0,30,0,0.0,3821,30,0,true
+r3,3,C>A>B,1,C,Uyarlanabilir oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,17,12,1,56.67,58.62,96.67,656.3,21.9,648.9,2,0,40,10,33.33,5171,40,0,true
+r3,3,C>A>B,2,A,Tek model,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,15,15,0,50.0,50.0,100.0,295.7,9.9,293.7,1,0,30,0,0.0,3821,30,0,true
+r3,3,C>A>B,3,B,Tam çoklu oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,20,9,1,66.67,68.97,96.67,795.1,26.5,788.1,2,0,60,30,100.0,7642,60,0,true
+r4,4,A>B>C,1,A,Tek model,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,15,15,0,50.0,50.0,100.0,300.5,10.0,294.8,1,0,30,0,0.0,3821,30,0,true
+r4,4,A>B>C,2,B,Tam çoklu oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,20,9,1,66.67,68.97,96.67,824.5,27.5,815.3,2,0,60,30,100.0,7642,60,0,true
+r4,4,A>B>C,3,C,Uyarlanabilir oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,17,12,1,56.67,58.62,96.67,654.5,21.8,649.4,2,0,40,10,33.33,5171,40,0,true
+r5,5,B>C>A,1,B,Tam çoklu oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,20,9,1,66.67,68.97,96.67,767.5,25.6,760.2,2,0,60,30,100.0,7642,60,0,true
+r5,5,B>C>A,2,C,Uyarlanabilir oylama,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,17,12,1,56.67,58.62,96.67,726.0,24.2,721.4,2,0,40,10,33.33,5171,40,0,true
+r5,5,B>C>A,3,A,Tek model,live,ok,,0.8,perplexity/pplx-decider-flash-v1.3:free,perplexity/pplx-decider-v1.3:free,30,15,15,0,50.0,50.0,100.0,299.7,10.0,297.5,1,0,30,0,0.0,3821,30,0,true

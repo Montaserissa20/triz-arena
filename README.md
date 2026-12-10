@@ -1,394 +1,297 @@
-# TRIZ Arena — Yazılım Mühendisliği için Yenilik Algoritması
+# Güven Tabanlı Uyarlanabilir Çoklu Model Oylaması
 
-Oyuncunun mühendislik kararlarını bir **karar modelinin** (decision model) kararlarıyla
-karşılaştıran, TRIZ temelli, oyunlaştırılmış bir Ruby komut satırı uygulaması.
+**Adaptive Multi-Model Voting** — YZM379 Ruby ve Modern Web Mimarisi, **Vaka 23: Çoklu model oylaması**
+Öğrenci: Elmontaser Bellah Ahmed Ali Issa · Ödev konsepti: YZM379, **Dr. Nurettin Şenyer**
 
-> **Ödev konsepti:** Bu projenin fikri, dersin öğretim üyesinin **30 Kasım 2026** tarihli
-> dersine aittir. Uygulama o derste verilen ödevi gerçekler.
+## Vaka Kartı
 
-## Amaç
+| | |
+| - | - |
+| **Problem** | Bir Ruby kod parçasının ne yazdıracağına veya hangi hatayı yükselteceğine otomatik karar vermek. Tek karar modeli hızlıdır ama yanılabilir; her kararı iki modele sormak doğruluğu artırır, fakat gecikmeyi, istek kotasını ve maliyeti büyütür. |
+| **Kim acı çekiyor?** | Ruby sınavlarını ve kod incelemesini otomatikleştiren eğitim/CI araçlarını işleten ekipler ve sonuçları bekleyen öğrenciler/geliştiriciler. |
+| **İyileşen parametre** | Karar doğruluğu (%) |
+| **Bozulan parametreler** | Gecikme (ms), maliyet ve kaynak tüketimi (istek, model-vaka değerlendirmesi, token) |
+| **TRIZ çözümü** | **Koşulda ayırma:** ikinci görüş yalnızca birincil model emin değilken istenir. **Sistem seviyesinde ayırma:** tek modele bağlı kalmak yerine bağımsız model çağrıları bir oylama katmanında birleştirilir. |
+| **Jev / System 1 karar noktası** | “Bu Ruby 3.4 programı çalıştırılınca sonuç ne olur?” sorusu, kapalı bir seçenek kümesi üzerinde `choice` kararıdır. TypeSafe Jev **çağrılmadı**; aynı yapılandırılmış sözleşmeyi uygulayan ücretsiz Perplexity Decider modelleri kullanıldı. |
+| **Kapalı seçenekler** | `a`–`d` (çıktı veya hata sınıfı) + her vakada açık **`hicbiri` (Hiçbiri)** |
 
-1. Doğal dille yazılmış bir yazılım problemini TRIZ adımlarıyla çözmek.
-2. Her adımda insan ve model kararını **birbirinden bağımsız** almak.
-3. Karar modelinin gerçek olasılık dağılımını ve gerçek gecikmesini göstermek.
-4. Belirsizlikte **fail-closed** davranmak: emin değilsek karar vermemek.
+## Öncesi / Sonrası Ölçümleri
 
-## System 1 ve System 2
+**Gerçek canlı ölçüm**, 10 Aralık 2026, Windows 11, Ruby 3.4.7. Her biri 30 vakalık 5 koşu yapıldı; her koşuda
+üç strateji aynı 30 vakayı değerlendirdi ve sıra koşudan koşuya döndürüldü. Toplam 25 HTTP çıkarım isteği
+gönderildi. Birincil model `perplexity/pplx-decider-flash-v1.3:free`, ikincil model
+`perplexity/pplx-decider-v1.3:free`, güven eşiği 0,80. Tüm sayılar
+[results/SUMMARY.md](results/SUMMARY.md) dosyasından alınmıştır. Bu dosya [results/benchmark.json](results/benchmark.json)
+verisinden otomatik üretilir.
 
-Kavramlar Daniel Kahneman'ın hızlı/yavaş düşünme ayrımından ödünç alınmıştır.
+| Ölçüt (5 koşu, ortalama ± s.s.) | A: Tek model (öncesi) | B: Tam çoklu oylama (TRIZ öncesi) | C: Uyarlanabilir oylama (TRIZ sonrası) |
+| - | - | - | - |
+| Doğruluk % | 50,0 ± 0,0 | **66,7 ± 0,0** | 56,7 ± 0,0 |
+| Yanıtlanan vakalarda doğruluk % | 50,0 | 69,0 | 58,6 |
+| Kapsama % | 100,0 | 96,7 | 96,7 |
+| Doğru / yanlış / çekimser | 15 / 15 / 0 | 20 / 9 / 1 | 17 / 12 / 1 |
+| Gerçek süre, 30 vaka (ms) | **299,0 ± 2,1** | 796,0 ± 23,5 | 681,5 ± 35,9 |
+| Vaka başına süre (ms, **amortize**) | 10,0 | 26,5 | 22,7 |
+| HTTP istek / koşu | 1 | 2 | 2 |
+| Model-vaka değerlendirmesi / koşu | 30 | 60 | 40 |
+| İkinci görüş oranı | %0 | %100 | %33,3 |
+| Girdi token / koşu | 3821 | 7642 | 5171 |
+| Bildirilen ücret (`usage.cost`) | 0 | 0 | 0 |
 
-| | System 1 (bu projede) | System 2 (karşılaştırma) |
-| - | - | - |
-| Örnek | Karar modeli | Üretken LLM ile akıl yürütme |
-| Çıktı | Tanımlı adaylar üzerinde olasılık dağılımı | Serbest metin |
-| Gecikme | Aşağıdaki gerçek ölçümler | 5–11 sn (**sınıf referansı**, bu projede ölçülmedi) |
-| Zayıf yön | Gerekçe üretmez, adaylarla sınırlıdır | Yavaş ve pahalı olabilir |
+Koşu bazında gerçek süreler (ms):
 
-Bu bir benzetmedir; modelin insan bilişi gibi çalıştığı iddia edilmez.
+| Strateji | r1 | r2 | r3 | r4 | r5 |
+| - | - | - | - | - | - |
+| A | 300,8 | 298,1 | 295,7 | 300,5 | 299,7 |
+| B | 779,5 | 813,5 | 795,1 | 824,5 | 767,5 |
+| C | 715,1 | 655,4 | 656,3 | 654,5 | 726,0 |
 
-## TRIZ metodolojisi
+Doğruluk beş koşunun hepsinde aynıydı. Her iki model de aynı girdiye aynı olasılıkları döndürdü.
 
-TRIZ, Genrich Altshuller ve çalışma arkadaşlarının patent analizlerinden geliştirdiği
-yenilikçi problem çözme yöntemidir. Temel fikir **teknik çelişki**dir: bir özelliği
-iyileştirirken başka bir özellik kötüleşir. Klasik TRIZ bu çelişkiler için 39 mühendislik
-parametresi, 40 buluş ilkesi ve 39×39'luk bir çelişki matrisi kullanır.
+| Karşılaştırma | Doğruluk farkı | Süre | Model-vaka değerlendirmesi | Girdi token | HTTP istek |
+| - | - | - | - | - | - |
+| A → B (tek → tam oylama) | **+16,7 yp** | +%166,3 | +%100 | +%100 | +%100 |
+| B → C (tam → uyarlanabilir) | **−10,0 yp** | **−%14,4** | **−%33,3** | **−%32,3** | %0 |
+| A → C (tek → uyarlanabilir) | +6,7 yp | +%127,9 | +%33,3 | +%35,3 | +%100 |
 
-### Klasik ilkeler ve yazılım uyarlamaları
+**Bulgu (karışık sonuç):** Uyarlanabilir oylama, tam oylamaya göre model değerlendirmesini %33, tokeni %32 ve
+süreyi %14 azalttı. Buna karşılık tam oylamanın doğruluk kazancının yalnızca 6,7/16,7'sini (%40) korudu.
+Kayıp ölçülebilir bir nedene bağlı. Birincil Flash modeli 7 vakada en az 0,80 güvenle yanıldı:
+c05, c11, c12, c16, c21, c24, c29. Eşik bu vakaları yakalayamadı. Bu nedenle bu veri setinde **en doğru
+strateji B'dir**; C ise kaynak kullanımını azaltan bir ara noktadır. Ayrıntılar
+[Yapamadıklarım](#yapamadıklarım) bölümündedir.
 
-| Bu projedeki ad | Tür | Klasik no |
-| - | - | - |
-| Bölümleme (Segmentation) | Klasik ilke | 1 |
-| Ön eylem (Preliminary action) | Klasik ilke | 10 |
-| Dinamiklik (Dynamics) | Klasik ilke | 15 |
-| Geri bildirim (Feedback) | Klasik ilke | 23 |
-| Aracı (Intermediary) | Klasik ilke | 24 |
-| Paralel işleme | Yazılım uyarlaması | — |
-| Sınırlı önbellekleme | Yazılım uyarlaması | — |
-| Aşamalı doğrulama | Yazılım uyarlaması | — |
-| Soyutlama | Yazılım uyarlaması | — |
-| Asenkron kuyruk | Yazılım uyarlaması | — |
-| Riske dayalı kod incelemesi | Yazılım uyarlaması | — |
+## Çalıştırma
 
-Klasik ilkelerin yazılıma uygulanış biçimi de bizim yorumumuzdur.
-
-### Çelişki matrisi
-
-> `lib/triz_matrix.rb` içindeki matris **Altshuller'in orijinal 39×39 matrisi değildir.**
-> Ders projesi için hazırlanmış, doğrulanmamış, özel bir yazılım uyarlamasıdır.
-
-Her hücre üç çözüm adayı ve “Diğer / hiçbiri” seçeneğini içerir (toplam 20 hücre):
-
-| İyileşen | Kötüleşebilecek | Çözüm adayları |
-| - | - | - |
-| Performans | Bellek | Sınırlı önbellek, Bölümleme, Ön eylem |
-| Performans | Karmaşıklık | Soyutlama, Bölümleme, Geri bildirim |
-| Performans | Güncellik | Sınırlı önbellek, Dinamiklik, Asenkron kuyruk |
-| Performans | Güvenilirlik | Paralel işleme, Aşamalı doğrulama, Asenkron kuyruk |
-| Kaynak tüketimi | Hız | Sınırlı önbellek, Bölümleme, Dinamiklik |
-| Kaynak tüketimi | Karmaşıklık | Soyutlama, Geri bildirim, Bölümleme |
-| Kaynak tüketimi | Güvenilirlik | Geri bildirim, Asenkron kuyruk, Aşamalı doğrulama |
-| Kaynak tüketimi | Teslim hızı | Geri bildirim, Ön eylem, Aracı |
-| Güvenlik | Kullanıcı deneyimi | Dinamiklik, Ön eylem, Aracı |
-| Güvenlik | Hız | Sınırlı önbellek, Asenkron kuyruk, Paralel işleme |
-| Güvenlik | Teslim hızı | Riske dayalı inceleme, Aşamalı doğrulama, Ön eylem |
-| Güvenlik | Karmaşıklık | Soyutlama, Aracı, Bölümleme |
-| Bakım yapılabilirlik | Dış bağımlılıklar | Soyutlama, Aracı, Bölümleme |
-| Bakım yapılabilirlik | Hız | Soyutlama, Sınırlı önbellek, Geri bildirim |
-| Bakım yapılabilirlik | Teslim/inceleme hızı | Riske dayalı inceleme, Aşamalı doğrulama, Bölümleme |
-| Bakım yapılabilirlik | Güvenilirlik | Aşamalı doğrulama, Aracı, Geri bildirim |
-| Güvenilirlik | Hız | Asenkron kuyruk, Paralel işleme, Dinamiklik |
-| Güvenilirlik | Bellek | Bölümleme, Sınırlı önbellek, Dinamiklik |
-| Güvenilirlik | Teslim/inceleme hızı | Riske dayalı inceleme, Aşamalı doğrulama, Geri bildirim |
-| Güvenilirlik | Karmaşıklık | Aracı, Soyutlama, Ön eylem |
-
-Matriste olmayan bir çift için boş küme döner ve uygulama karar vermekten kaçınır.
-
-### Kaynaklar
-
-- Altshuller, G. (1999). *The Innovation Algorithm*. Technical Innovation Center.
-- [TRIZ — Wikipedia](https://en.wikipedia.org/wiki/TRIZ)
-- [40 inventive principles — Wikipedia](https://en.wikipedia.org/wiki/40_principles_of_invention)
-- [TRIZ Technical Contradictions Matrix — Minitab](https://support.minitab.com/en-us/workspace/help-and-how-to/forms/types-of-forms/product-development/triz-technical-contradictions-matrix/)
-- [TRIZ tanıtımı — WIPO TISC](https://www.wipo.int/export/sites/www/tisc/en/docs/tisc-toolkit-triz-description.pdf)
-- [Bukhman, I. (2021), “Software Contradictions” — Springer](https://link.springer.com/chapter/10.1007/978-981-16-1041-7_8) (yazılıma özel bir yaklaşım; bu projenin matrisi ondan alınmamıştır)
-
-## Mimari ve iş akışı
-
-```
-yenilik.rb
- └─ lib/game.rb ─┬─ lib/triz_matrix.rb      deterministik aday üretimi
-                 ├─ lib/decision_client.rb  Decisions API (ağ erişimi yalnızca burada)
-                 │    └─ lib/decision_result.rb
-                 ├─ lib/scoring.rb          fail-closed politika ve puan
-                 └─ lib/report.rb           terminal raporu
-```
-
-1. **Niyet:** Oyuncu problemi yazar (5–500 karakter) veya hazır örnek seçer.
-2. **Mühendislik sorunu:** 5 kategori + Diğer/hiçbiri.
-3. **Çelişki:** Seçilen soruna göre kötüleşebilecek özellik + Diğer/hiçbiri.
-4. **TRIZ çözümü:** Matris hücresinden gelen adaylar + Diğer/hiçbiri.
-5. **Rapor:** Olasılıklar, seçimler, cezalar, puan, seviye, gecikmeler.
-
-Her aşamada API isteği, oyuncuya soru sorulmadan **önce** arka plan `Thread`'inde başlar.
-Bu yüzden oyuncunun o anki seçimi isteğe giremez. Model sonucu yalnızca final raporunda
-gösterilir. Sonraki aşamalara bağlam olarak oyuncunun **önceki** seçimleri gönderilir.
-
-İstek gövdesi (özet):
-
-```json
-{
-  "model": "perplexity/pplx-decider-v1.3:free",
-  "state": { "problem_statement": "..." },
-  "questions": { "decision": { "type": "choice", "instructions": "...", "criteria": { "id": "açıklama" } } },
-  "provider": { "allow_fallbacks": false, "max_price": { "prompt": "0", "completion": "0" } }
-}
-```
-
-Yanıttan `answers.decision.choice` ve `answers.decision.probabilities` okunur
-([Decisions API](https://openrouter.ai/docs/guides/features/decisions),
-[şema](https://openrouter.ai/docs/guides/features/decisions-schema)). Uç nokta “alpha”
-durumundadır; şema değişebilir.
-
-## Kurulum (Ruby 3.4)
-
-Yalnızca Ruby 3.4 gerekir; ek gem kurulmaz (Minitest Ruby ile gelir).
-
-### Windows PowerShell
-
-[RubyInstaller](https://rubyinstaller.org/) ile Ruby 3.4 kurun, sonra:
+Gereken: Ruby 3.4 (Windows için [RubyInstaller](https://rubyinstaller.org/)), ek gem yok.
+Aşağıdaki komutlar Windows PowerShell'de depo klasöründen çalıştırılır.
 
 ```powershell
 ruby -v
 ```
 
-Anahtarı ekranda göstermeden kullanıcı ortam değişkeni olarak kaydedin:
-
-```powershell
-$s = Read-Host "OpenRouter anahtari" -AsSecureString
-[Environment]::SetEnvironmentVariable("triz-arena", [System.Net.NetworkCredential]::new("", $s).Password, "User")
-```
-
-Ardından yeni bir terminal açın. Değeri **yazdırmadan** varlığını kontrol edin:
+Anahtar değişkeninin var olduğunu, değerini yazdırmadan kontrol edin (kurulum: [docs/TRIZ_ARENA_TR.md](docs/TRIZ_ARENA_TR.md#windows-powershell)):
 
 ```powershell
 Test-Path 'Env:triz-arena'
 ```
 
-### Linux / Bash
-
-Ruby 3.4'ü dağıtım paketiniz, `rbenv` veya `ruby-install` ile kurun. `triz-arena` adında
-tire olduğu için Bash'te `export triz-arena=...` **çalışmaz**; `env` kullanın:
-
-```bash
-read -rs -p "OpenRouter anahtari: " KEY; echo
-env "triz-arena=$KEY" ruby yenilik.rb
-unset KEY
-```
-
-Değeri yazdırmadan kontrol (değişkenin tanımlandığı ortamda):
-
-```bash
-printenv triz-arena >/dev/null && echo "tanimli" || echo "tanimli degil"
-```
-
-## Çalıştırma
-
-```powershell
-ruby yenilik.rb
-```
-
-Renksiz (düz metin) çıktı için:
-
-```powershell
-ruby yenilik.rb --plain
-```
-
-Menüden kendi senaryonuzu veya 5 hazır örnekten birini seçebilir, art arda tur
-oynayabilir, toplam istatistikleri görebilirsiniz. Her istemde `q` ile çıkılır.
-Yazdığınız metin OpenRouter/Perplexity'ye gönderilir: gizli veya kişisel bilgi yazmayın.
-
-## Testler
-
-Testler internet ve API anahtarı gerektirmez:
+İnternet ve anahtar gerektirmeyen testler:
 
 ```powershell
 ruby -w -e "Dir.glob('test/test_*.rb').sort.each { |f| require File.expand_path(f) }"
 ```
 
-Testlerdeki tüm yanıtlar açıkça **sahtedir** (`Fakes` modülü). `TracePoint` tabanlı bir
-koruma, test sırasında herhangi bir HTTP bağlantısı açılırsa testi düşürür. GitHub
-Actions aynı komutu Ruby 3.4 ile Ubuntu ve Windows üzerinde, hiçbir sır tanımlamadan çalıştırır.
-
-## Puanlama formülü
-
-Her aşama *i* için:
-
-```
-ceza_i = (en_yüksek_model_olasılığı_i − oyuncunun_seçiminin_olasılığı_i) × 100
-puan   = yuvarla(100 − (ceza_1 + ceza_2 + ceza_3) / 3)
-```
-
-Puan 0–100 arasındadır ve yalnızca üç aşama da geçerliyse hesaplanır.
-
-| Aşama | Model en yüksek | Oyuncunun seçimi | Ceza |
-| - | - | - | - |
-| 1 | 0,80 | 0,80 | 0 |
-| 2 | 0,60 | 0,30 | 30 |
-| 3 | 0,50 | 0,30 | 20 |
-
-Puan = yuvarla(100 − 50/3) = **83**.
-
-| Puan | Seviye |
-| - | - |
-| 90–100 | TRIZ Ustası |
-| 75–89 | Yenilikçi Mühendis |
-| 50–74 | Problem Çözücü |
-| 0–49 | TRIZ Çırağı |
-
-**Puan modelle uyumu ölçer; mühendislik açısından nesnel doğruluğu ölçmez.**
-
-## Fail-closed davranışı
-
-| Durum | Sonuç |
-| - | - |
-| Oyuncu “Diğer / hiçbiri” seçer | Tur durur, matris araması yapılmaz |
-| Model “Diğer / hiçbiri” seçer | Tur durur |
-| En yüksek olasılık < 0,40 | “Belirsiz”, tur durur |
-| İlk sırada eşitlik | “Belirsiz”, tur durur |
-| Anahtar yok, zaman aşımı, bağlantı/HTTP hatası, 429, model yok | Hata gösterilir, olasılık üretilmez |
-| Geçersiz JSON, geçersiz olasılık, bilinmeyen aday, farklı model | Yanıt reddedilir |
-| Desteklenmeyen çelişki | Karar verilmez |
-
-Tamamlanamayan turda **puan ve ceza yoktur**; başarılı sayılmaz. Oyuncu isterse turu elle
-tekrarlar veya senaryoyu düzenler. Otomatik tekrar ve model değiştirme yoktur.
-0,40 eşiği bir **uygulama politikasıdır**; bilimsel olarak kalibre edilmiş bir eşik
-değildir. Eşik, API'nin ayrı `confidence` alanına değil, en yüksek aday olasılığına uygulanır.
-
-### Sıfır maliyet güvenceleri
-
-- Yalnızca `perplexity/pplx-decider-v1.3:free` kabul edilir; yedek model tanımlanamaz.
-- İstekten önce herkese açık fiyat listesi (anahtarsız) kontrol edilir; tüm fiyatlar 0 değilse istek gönderilmez.
-- İstekte sağlayıcı yedeklemesi kapalı ve azami fiyat 0'dır.
-- HTTP 402 veya `usage.cost > 0` görülürse istemci kilitlenir.
-
-Bunlar uygulama tarafı korumalardır; faturalandırmanın nihai kaynağı OpenRouter hesabınızdır.
-
-## Fortune 500 araştırması: Workday ve TypeSafe Jev
-
-> **Önemli ayrım:** Ödevin araştırma bölümü **TypeSafe Jev**'i konu alır. Uygulamanın
-> kodu ise Jev'i değil, **Perplexity Decider V1.3**'ü kullanır.
-
-Erişim tarihi: 5 Aralık 2026.
-
-### Kaynaklarda doğrulanan bilgiler
-
-- **Fortune 500 üyeliği:** Workday, Fortune'un 2026 Fortune 500 listesinde **430.** sıradadır.
-  Sayfada güncelleme tarihi 3 Haziran 2026, 31 Ocak 2026'da biten mali yıl geliri
-  9.552 milyon $ olarak görünür. [1]
-- **Uygulama:** Workday, 13 Ekim 2026'da Sana'yı yeni “Workday Home” olarak duyurdu.
-  Basın bülteni, uyarlanabilir arayüzün TypeSafe AI'ın Jev modeliyle çalıştığını ve
-  form, takvim, onay kartı gibi öğelerin anlık oluşturulduğunu belirtir. [2]
-- **İş problemi:** The New Stack'e göre Sana ekranı kullanıcı yazarken oluşturur; bir LLM'in
-  arayüz çizmesi yerine Jev, Workday'in tasarım sistemindeki hazır bileşenler arasından
-  seçim yapar. Örneğin izin talebinde tarih seçici gösterilmiştir. [3]
-- **Neden karar modeli:** Aynı haberde Workday'in yapay zekâ direktörü Joel Hellermark,
-  arayüzün tamamını üreten yaklaşımın yavaş olduğunu, bileşen seçen bir sınıflandırma
-  modelinin ise neredeyse anında çalıştığını anlatır. [3]
-- Habere göre Workday, TypeSafe'i doğal dil işleme, niyet sınıflandırma ve güven puanlama
-  için alt veri işleyen listesine eklemiştir. Workday tasarım sisteminin boyutunu ve uygun
-  bileşen bulunmadığında ne olduğunu açıklamamıştır. [3]
-
-### Mühendislik yorumumuz (kaynak iddiası değildir)
-
-- Arayüz seçimi **kapalı kümeli** bir karardır: adaylar önceden tasarlanmış bileşenlerdir.
-  Karar modeli kümede olmayan bir bileşen “uyduramaz”; üretken LLM çıktısı ise ayrıştırma
-  ve doğrulama gerektirir.
-- Etkileşimli arayüzde gecikme doğrudan kullanıcı deneyimidir; tek geçişli karar burada avantajlıdır.
-- Aday olasılıkları, belirsiz durumda geri düşme (fail-closed) politikası kurmayı kolaylaştırır.
-- Bu, TRIZ Arena'daki yaklaşımla aynı kalıptır: önceden tanımlı adaylar + olasılık + eşik.
-
-Üretici iddiaları (ör. Jev gecikme ve maliyet rakamları) bu projede doğrulanmamıştır.
-
-**Kaynaklar**
-
-1. Fortune, “Workday” şirket profili: <https://fortune.com/company/workday/>
-2. Workday Newsroom (13 Ekim 2026): <https://newsroom.workday.com/2026-10-13-Sana-Is-the-New-Workday-Home-A-Dynamic-Agentic-Experience-Built-to-Finish-the-Work%2C-Not-Just-Answer-Questions>
-3. Frederic Lardinois, The New Stack (13 Ekim 2026): <https://thenewstack.io/workday-is-using-typesafes-jev-to-build-user-interfaces-on-the-fly/>
-
-## Uygulamada neden Perplexity Decider V1.3?
-
-- Ödev kapsamında öğretim üyesi alternatif bir Decision API kullanımına izin vermektedir.
-- [`perplexity/pplx-decider-v1.3:free`](https://openrouter.ai/perplexity/pplx-decider-v1.3:free)
-  gerçek bir karar modelidir ve kontrol tarihinde fiyatı 0'dır. Aynı listede
-  `typesafe/jev-1.14` ücretlidir; bu projede ücretli API kullanımı yasaktır.
-- `choice` ilkeli, adaylar üzerinde gerçek bir olasılık dağılımı döndürür.
-
-## Örnek terminal raporu (gerçek çalıştırmadan kısaltılmış)
-
-5 Aralık 2026, hazır senaryo “Uygulamam çok yavaş.” (oyuncu her aşamada 1. adayı seçti):
-
-```
-=== AŞAMA 3: Teknik çelişki ===
-Oyuncu seçimi : Bellek ve kaynak tüketimi artar
-+---------------------------------------+----------+----------------------+--------------+
-| Aday                                  | Olasılık | Dağılım              | Seçen        |
-+---------------------------------------+----------+----------------------+--------------+
-| Bellek ve kaynak tüketimi artar       |  46.4%   | #########            | oyuncu+model |
-| Kod ve mimari karmaşıklığı artar      |  40.2%   | ########             |              |
-| Hata riski artar, güvenilirlik düşer  |   9.4%   | ##                   |              |
-| Veri tutarlılığı / güncelliği bozulur |   3.0%   | #                    |              |
-| Diğer / hiçbiri                       |   1.1%   |                      |              |
-+---------------------------------------+----------+----------------------+--------------+
-En yüksek olasılık : Bellek ve kaynak tüketimi artar (46.4%)
-İkinci olasılık : Kod ve mimari karmaşıklığı artar (40.2%)
-Gecikme : 330.2 ms
-Durum : Kabul edildi
-Ceza puanı : 0.0
-
-=== SONUÇ ===
-Toplam puan : 100/100
-Seviye : TRIZ Ustası
-```
-
-## Gerçek ölçüm sonuçları
-
-Tek bir canlı duman testi; Windows 11, Ruby 3.4.7, 5 Aralık 2026. Sunan model:
-`perplexity/pplx-decider-v1.3-20261112`, sağlayıcı Perplexity, her yanıtta `usage.cost = 0`.
-
-| Karar | Seçim | En yüksek olasılık | Gecikme |
-| - | - | - | - |
-| Mühendislik sorunu | Performans ve hız | %99,1 | 560,0 ms |
-| Çelişki | Bellek tüketimi | %46,4 | 330,2 ms |
-| TRIZ çözümü | Sınırlı önbellekleme | %91,1 | 365,9 ms |
-| **Ortalama** | | | **418,7 ms** |
-
-Gecikme; bağlantı kurulumu dahil, istek gönderiminden yanıt gövdesinin alınmasına kadar
-`Process.clock_gettime(Process::CLOCK_MONOTONIC)` ile ölçülür (fiyat kontrolü hariç).
-Üç ölçüm istatistiksel bir kıyaslama değildir. **100–250 ms garanti edilmez**; bu testte
-tüm ölçümler 250 ms'nin üzerindeydi.
-
-### Sınıf referansıyla hız karşılaştırması
-
-Öğretim üyesinin sınıfta verdiği üretken LLM aralığı **5–11 sn**'dir (bu projede
-ölçülmedi, ücretli model çağrılmadı). 418,7 ms ortalamaya göre oran yaklaşık
-**11,9× – 26,3×**.
-
-## Ücretsiz API sınırlamaları
-
-- Ücretsiz model hız/kota sınırına takılabilir (HTTP 429); kesin sınırlar model sayfasında belirtilmemiştir.
-- Ücretsiz uç nokta haber verilmeden kaldırılabilir veya ücretli olabilir; bu durumda uygulama istek göndermez.
-- Erişilebilirlik ve gecikme garantisi yoktur. Veri işleme koşulları için sağlayıcı politikalarına bakın.
-- Bir tam tur en fazla 3 çıkarım isteği yapar.
-
-## Sorun giderme
-
-| Mesaj / belirti | Çözüm |
-| - | - |
-| `'triz-arena' ortam değişkeni tanımlı değil` | Değişkeni tanımlayın ve yeni terminal açın |
-| HTTP 401 | Anahtarın geçerli olduğunu OpenRouter panelinden kontrol edin |
-| HTTP 403 | Anahtar sınırı veya erişim engeli; faturalandırmayı bu uygulama için artırmayın |
-| HTTP 429 | Bekleyip turu elle tekrarlayın |
-| HTTP 404 / “Sıfır maliyet doğrulanamadı” | Ücretsiz model şu an kullanılamıyor; başka modele geçmeyin |
-| `OpenSSL::SSL::SSLError` | Ruby/OpenSSL sertifikalarını güncelleyin; doğrulamayı kapatmayın |
-| Türkçe karakterler bozuk | Windows Terminal kullanın veya `chcp 65001` deneyin |
-| “güven eşiğin altında” | Senaryoyu daha ayrıntılı yazın |
-
-## Proje sınırlamaları
-
-- Matris küçük, elle hazırlanmış ve deneysel olarak doğrulanmamıştır.
-- Puan model uyumudur; model yanlış veya yanlı olabilir (ör. aday sırasından etkilenme).
-- Adaylar Türkçe, model talimatları İngilizcedir; Türkçe performansı ayrıca ölçülmedi.
-- Kullanıcı metnindeki yönlendirme girişimlerine karşı yalnızca talimat düzeyinde önlem vardır.
-- İstatistikler yalnızca oturum süresince tutulur.
-- Decisions API “alpha” sürümündedir.
-
-## CLAUDE.md hakkında
-
-`CLAUDE.md`, Git'te `AGENTS.md`'yi gösteren bir sembolik bağlantıdır (mod `120000`).
-Windows'ta sembolik bağlantı izni yoksa (`core.symlinks=false`) çalışma kopyasında içeriği
-yalnızca `AGENTS.md` yazan küçük bir dosya görünür; bu Git'in standart temsilidir, kopya
-değildir. Linux'ta veya Geliştirici Modu açık Windows'ta gerçek bağlantı olarak çıkar.
+Altın etiketleri yürüterek yeniden doğrulama (ağ kullanmaz):
 
 ```powershell
-git ls-files -s CLAUDE.md
+ruby uygulama.rb --verify-data
 ```
+
+Etkileşimli menü (canlı):
+
+```powershell
+ruby uygulama.rb
+```
+
+Canlı demo (3 vaka, en fazla 6 ücretsiz istek):
+
+```powershell
+ruby uygulama.rb --demo-live --plain
+```
+
+Çevrimdışı demo (SİMÜLASYON, ağ ve anahtar gerekmez):
+
+```powershell
+ruby uygulama.rb --demo-offline --plain
+```
+
+Beş koşuluk canlı benchmark (en fazla 25 ücretsiz istek; `results/` dosyalarının üzerine yazar):
+
+```powershell
+ruby uygulama.rb --benchmark-live --runs 5 --pause 20 --plain
+```
+
+Kayıtlı ölçümleri gösterme:
+
+```powershell
+ruby uygulama.rb --results
+```
+
+Diğer seçenekler: `--threshold 0.8`, `--max-requests N` (iki istemcinin ortak bütçesi), `--case c05`, `--plain`.
+Önceki ödev hâlâ `ruby yenilik.rb` ile çalışır.
+
+## Yapamadıklarım
+
+- **TypeSafe Jev kullanılmadı.** Jev ücretlidir (`typesafe/jev-1.14`); ödev için ücretli API kullanımı yasaktır.
+  Bunun yerine aynı OpenRouter Decisions `choice` sözleşmesini uygulayan iki ücretsiz Perplexity modeli
+  kullanıldı. Bu proje Jev hakkında ölçüm veya iddia içermez.
+- **İki model aynı sağlayıcı ailesinden (Perplexity).** Hatalar bağımsız değil: 6 vakada (c06, c07, c16, c18,
+  c21, c24) iki model de aynı yanlış seçeneği en olası buldu. Bu, oylamanın kazancını sınırlar.
+- **Olumsuz sonuç:** C, B'den 10 yüzde puan daha az doğru. Flash modelinin güveni bu görevde iyi kalibre
+  değil. Eşik (0,80) baştan seçildi ve sonuçlar görüldükten sonra **ayarlanmadı**. Sonradan yapılan bir
+  gözlem: c16'da Flash 0,991 güvenle yanıldı, yani makul hiçbir eşik bu hatayı yakalayamazdı.
+- **İstek sayısı azalmadı.** Toplu (batch) istek kullanıldığı için tek bir belirsiz vaka bile ikinci isteği
+  gerektiriyor. C, B ile aynı sayıda HTTP isteği gönderdi (2). Tasarruf model-vaka değerlendirmesi, token ve
+  süre tarafında.
+- **Gecikme karşılaştırması B'nin sıralı çalışmasına bağlı.** B iki modeli sırayla çağırır. Paralel bir B
+  muhtemelen C'den hızlı olurdu (ölçülen istek süreleri yaklaşık 317 ms ve 471 ms). Paralel B ölçülmedi.
+- **Beş koşu bağımsız örnek değil.** Modeller belirlenimci davrandı; koşular yalnızca gecikme
+  değişkenliğini ölçüyor. 30 vakalık veri setiyle istatistiksel anlamlılık iddia edilmez.
+- **Toplu ve tekil istekler farklı olasılık veriyor.** Örneğin c22 için Flash toplu istekte 0,448, tekil
+  canlı demoda 0,491 verdi. Benchmark toplu, menü ve demo tekil istek kullanır.
+- **Ücretsiz API sınırları.** Hız sınırları belgelenmemiş. Bu oturumda 35 hakkın 30'u kullanıldı (1 duman
+  testi, 25 benchmark, 4 demo); 429 alınmadı. Ücretsiz uç nokta ileride kaldırılabilir.
+- **Ücret doğrulaması.** Ücret yalnızca yanıttaki `usage.cost` alanından (her yanıtta 0) ve herkese açık
+  fiyat listesinden doğrulandı. OpenRouter hesabının fatura sayfası kontrol edilmedi. Tablodaki SİMÜLE
+  maliyet gerçek değildir.
+- **Veri seti kapsamı.** 30 vaka, 5 iş yükü, 5 gerçek Hiçbiri vakası; Ruby 3.4'e özgü davranışlar ağırlıklı.
+  Vakalar bu çalışmada hazırlandı ve yalnızca Ruby 3.4.7 ile yürütülerek doğrulandı; bağımsız bir insan
+  incelemesinden geçmedi.
+- **Oyun modu ve etkileşimli menü** canlı modelle elle denenmedi; bu akışlar sahte (fake) modellerle
+  otomatik test edildi. Canlı akış `--demo-live` ile doğrulandı. Linux'ta yalnızca CI testleri koşar.
+
+## Mimari
+
+```
+uygulama.rb ── lib/voting_app.rb (menü, oyun, demo)
+                 ├─ lib/voting.rb            A/B/C stratejileri, oylama formülü
+                 │    └─ lib/decision_client.rb ── ağ erişimi yalnızca burada (iki ücretsiz model)
+                 │         ├─ lib/request_guard.rb  ortak istek bütçesi + maliyet kilidi
+                 │         └─ lib/strict_json.rb    yinelenen anahtarları reddeden JSON
+                 ├─ lib/voting_benchmark.rb  5 koşu, sıra döndürme, ölçüm
+                 ├─ lib/evaluation.rb        doğru / yanlış / çekimser, istatistik
+                 ├─ lib/result_store.rb      JSON + CSV + JSON'dan üretilen SUMMARY.md
+                 ├─ lib/case_library.rb      data/cases.json (girdi) ve data/gold.json (yalnız değerlendirme)
+                 ├─ lib/gold_verifier.rb     altın etiketleri alt süreçte yürüterek doğrular
+                 ├─ lib/fixture_client.rb    ÇEVRİMDIŞI SİMÜLASYON ve replay istemcileri
+                 └─ lib/voting_report.rb, lib/game_score.rb, lib/prompt.rb
+```
+
+Ruby öğeleri: `Data.define` (`RubyCase`, `Decision`, `Run`, `RequestRecord`, `BatchResult`), sahte modeller
+için bağımlılık enjeksiyonu ve ördek tipleme (`decide_batch`, `preflight`), `Process::CLOCK_MONOTONIC`,
+`Integer(..., 10, exception: false)`. Kodda `sort_by`, `max_by`, `detect`, `filter_map`, `sum` ve `tally`
+kullanıldı. Monkey patching, `method_missing` ve harici gem yoktur.
+
+## TRIZ gerekçesi
+
+Fiziksel çelişki şudur: ikinci model hem çağrılmalı (doğruluk için) hem çağrılmamalı (gecikme ve kaynak
+için). Ayırma ilkeleri bu çelişkiyi zaman, uzay, koşul veya sistem seviyesinde böler
+([MATRIZ](https://wiki.matriz.org/docs/triz/problem-solving-tools-5890/contradictions/physical-contradiction-6056/algorithm-for-resolving-physical-contradictions/),
+[Bukhman 2021](https://link.springer.com/chapter/10.1007/978-981-16-1041-7_7),
+[TRIZ Consulting](https://www.triz.co.uk/blog/what-are-contradictions)).
+
+- **Koşulda ayırma:** “İkinci model çağrılır” koşulu, birincil modelin güveninin eşiğin altında olmasıdır
+  (`confidence < 0,80`) veya en yüksek olasılıkta eşitlik olmasıdır. Emin olunan vakalar tek modelle biter.
+- **Sistem seviyesinde ayırma:** Tek tek modeller yanılabilir. Sistem düzeyindeki karar ise iki bağımsız
+  çağrının oylamasıdır.
+
+## Değerlendirme yöntemi ve formüller
+
+Stratejiler:
+
+- **A, tek model:** Birincil modelin en olası seçeneği seçilir. Seçenek `hicbiri` ise veya eşitlik varsa
+  çekimser kalınır.
+- **B, tam oylama:** Her vaka için iki model de çağrılır (sırayla). Herhangi bir model `hicbiri` seçerse, bir
+  yanıt geçersizse veya eşitlik varsa çekimser kalınır.
+- **C, uyarlanabilir oylama:** Önce birincil model çağrılır. Birincil `hicbiri` seçerse karar hemen
+  çekimserdir. Güven en az 0,80 ve en yüksek seçenek tekse birincil karar kabul edilir. Aksi halde
+  **yalnızca bu vakalar** ikincil modele toplu olarak sorulur ve iki dağılım birleştirilir.
+
+Oylama formülü (eşit ağırlık):
+
+```
+birleşik(seçenek) = (p_birincil(seçenek) + p_ikincil(seçenek)) / 2
+güven             = birincil dağılımdaki en yüksek olasılık
+```
+
+Güven, API'nin isteğe bağlı `confidence` alanı değil, doğrulanmış dağılımdaki en yüksek olasılıktır. Bu
+yöntem belgelenmiş sözleşmeye dayandığı için tekrarlanabilir. `confidence` alanı da kayıtlarda saklanır.
+**Eşik 0,80 bir başlangıç mühendislik tercihidir.** Bilimsel olarak bulunmuş en iyi değer değildir;
+`--threshold` ile değiştirilebilir ve final ölçüm için sabit tutuldu.
+
+Sonuç sınıfları:
+
+- **Doğru:** Karar altın etiketle aynıdır. Gerçek bir Hiçbiri vakasında `hicbiri` kararı doğru sayılır.
+- **Yanlış:** Altın etiketten farklı somut bir seçenek seçilmiştir.
+- **Çekimser:** Karar yoktur (eşitlik, hata veya geçersiz yanıt) ya da yanıtlanabilir bir vakada `hicbiri`
+  seçilmiştir. Taşıma hataları hiçbir zaman “doğru Hiçbiri” sayılmaz.
+
+Ölçütler: doğruluk = doğru / toplam; yanıtlanan doğruluk = doğru / (doğru + yanlış); kapsama =
+(doğru + yanlış) / toplam.
+
+Ölçüm düzeni:
+
+- **Süre:** Stratejinin `Process.clock_gettime(Process::CLOCK_MONOTONIC)` ile ölçülen gerçek duvar saati
+  süresidir. Fiyat kontrolleri ölçüm dışında, her koşudan önce yapılır.
+- **Sıra:** Strateji sırası koşular arasında A>B>C, B>C>A, C>A>B şeklinde döner. Koşular arasında 20 sn
+  beklenir; bu bekleme ölçüme dahil değildir.
+- **Toplu istek:** Her strateji kendi isteklerini gönderir; 30 vaka tek istekte adlandırılmış `choice`
+  soruları olarak sorulur.
+- **Durma:** İstek düzeyinde ilk hata (429, zaman aşımı, ücret kilidi vb.) benchmark'ı durdurur. Kısmi
+  sonuç `incomplete` olarak saklanır; ortalamalara yalnızca tamamlanan koşular girer.
+
+## Veri seti
+
+[data/cases.json](data/cases.json) modele gönderilen girdileri içerir: vaka kimliği, iş yükü, kod ve
+seçenekler. [data/gold.json](data/gold.json) ise yalnızca değerlendirmede okunan altın cevap ve açıklamaları
+içerir. Testler, istek gövdelerinde altın veri bulunmadığını doğrular.
+
+| İş yükü | Konu | Vaka |
+| - | - | - |
+| W1 | Diziler ve Enumerable | c01–c06 |
+| W2 | Hash, Symbol ve nil | c07–c12 |
+| W3 | Bloklar, Proc ve lambda | c13–c18 |
+| W4 | Desen eşleme | c19–c24 |
+| W5 | İstisnalar ve Ruby 3.4 yenilikleri | c25–c30 |
+
+Gerçek Hiçbiri vakaları c06, c12, c18, c24 ve c30'dur. Doğru cevapların konumu dağıtılmıştır
+(a:5, b:8, c:7, d:5). [lib/gold_verifier.rb](lib/gold_verifier.rb), depodaki **incelenmiş sabit
+fikstürleri** ayrı bir Ruby sürecinde (`tools/run_case.rb`) API anahtarı olmadan çalıştırır ve her altın
+etiketi gözlenen çıktı veya hata sınıfıyla karşılaştırır. Ruby 3.4.7'de sonuç 30/30 uyumludur. Kullanıcı
+girdisi veya model çıktısı asla çalıştırılmaz.
+
+## Sıfır maliyet ve güvenlik
+
+- Yalnızca iki model kimliğine izin verilir (`DecisionClient::ALLOWED_MODELS`). Yedek model tanımlanamaz.
+- Her istekten önce modelin herkese açık fiyat listesi anahtarsız sorgulanır. Fiyatların hepsi 0 değilse
+  istek gönderilmez.
+- İstekte `provider.allow_fallbacks: false` ve `max_price` 0 olarak gönderilir.
+- İki istemci tek bir `RequestGuard` paylaşır: ortak istek bütçesi vardır ve HTTP 402 ya da `usage.cost > 0`
+  görüldüğünde **iki istemci de** kilitlenir.
+- Anahtar yalnızca `ENV.fetch("triz-arena")` ile okunur; hiçbir yerde yazdırılmaz veya kaydedilmez. Hata
+  mesajlarında yanıt gövdesi gösterilmez.
+- Otomatik yeniden deneme yoktur. 429 alınırsa benchmark durur.
+
+## Oyun modu
+
+Oyuncu tahminini seçmeden önce modelin isteği bir `Thread` içinde başlar. İstek yalnızca vakayı içerir,
+oyuncunun seçimini içermez. Puanlama: doğru tahmin +10 puan, yanlış tahmin 5 ceza puanı; toplam puan =
+10 × doğru − ceza. Rozetler:
+
+- **İlk Doğru:** ilk doğru tahmin.
+- **Seri Ustası:** art arda 3 doğru tahmin.
+- **Modeli Geçen:** model yanılırken veya çekimser kalırken doğru tahmin.
+- **Hiçbiri Dedektifi:** gerçek bir Hiçbiri vakasını doğru bilmek.
+
+## Testler
+
+**113 Minitest testi** (1114 doğrulama) internetsiz ve anahtarsız çalışır. Bunların 56'sı önceki
+ödeve aittir. Testlerdeki olasılıklar açıkça işaretlenmiş **sahte** değerlerdir (`Fakes::Decider`,
+`Fakes::Transport`). `TracePoint` tabanlı koruma, testlerde açılan her HTTP bağlantısını hata sayar. GitHub
+Actions bu testleri Ruby 3.4 ile Ubuntu ve Windows'ta, hiçbir sır vermeden çalıştırır. Ayrıca çevrimdışı
+demoyu ve veri doğrulamasını da koşar.
+
+## Kaynaklar
+
+- OpenRouter Decisions API: [kılavuz](https://openrouter.ai/docs/guides/features/decisions),
+  [şema](https://openrouter.ai/docs/guides/features/decisions-schema),
+  [API başvurusu](https://openrouter.ai/docs/api/api-reference/alphadecisions/submit-a-decisions-request)
+- Modeller: [Decider Flash V1.3 (free)](https://openrouter.ai/perplexity/pplx-decider-flash-v1.3:free),
+  [Decider V1.3 (free)](https://openrouter.ai/perplexity/pplx-decider-v1.3:free). Fiyatlar 10 Aralık 2026'da
+  `GET /api/v1/models/{model}/endpoints` ile 0 olarak doğrulandı.
+- TypeSafe Jev (kullanılmadı, yalnızca karşılaştırma için): [typesafe.ai](https://typesafe.ai/)
+- TRIZ ayırma ilkeleri: [MATRIZ](https://wiki.matriz.org/docs/triz/problem-solving-tools-5890/contradictions/physical-contradiction-6056/algorithm-for-resolving-physical-contradictions/),
+  [Bukhman, I. (2021), “Physical Contradictions”, Springer](https://link.springer.com/chapter/10.1007/978-981-16-1041-7_7)
+- Önceki ödev (TRIZ Arena) belgeleri: [docs/TRIZ_ARENA_TR.md](docs/TRIZ_ARENA_TR.md) · Sunum metni:
+  [docs/DEMO_TR.md](docs/DEMO_TR.md)
