@@ -295,3 +295,51 @@ demoyu ve veri doğrulamasını da koşar.
   [Bukhman, I. (2021), “Physical Contradictions”, Springer](https://link.springer.com/chapter/10.1007/978-981-16-1041-7_7)
 - Önceki ödev (TRIZ Arena) belgeleri: [docs/TRIZ_ARENA_TR.md](docs/TRIZ_ARENA_TR.md) · Sunum metni:
   [docs/DEMO_TR.md](docs/DEMO_TR.md)
+
+### Ders kaynakları: TRIZ ve yazılım
+
+Dersin özgün kaynakları aşağıdadır. Üçü de 12 Aralık 2026'da açıldı ve okundu. Bağlantılar, TRIZ Journal
+arşivinin metodolog.ru üzerindeki kopyasına gider.
+
+- K. Rea, [“TRIZ and Software — 40 Principle Analogies,” Part 1](https://metodolog.ru/triz-journal/archives/2001/09/e/index.htm),
+  *TRIZ Journal*, Eylül 2001. Altshuller'in ilk 20 buluş ilkesini yazılım benzetmeleriyle açıklar.
+- K. Rea, [“TRIZ and Software — 40 Principle Analogies,” Part 2](https://metodolog.ru/triz-journal/archives/2001/11/e/index.htm),
+  *TRIZ Journal*, Kasım 2001. Kalan 21–40. ilkeleri ele alır. Bazı fiziksel ilkeler için (ör. 29, 31,
+  36–39) yazılım benzetmesi önermez.
+- D. Mann, [“TRIZ for Software?”](https://www.metodolog.ru/triz-journal/archives/2004/10/04.pdf),
+  *TRIZ Journal*, Ekim 2004. TRIZ'in yazılıma uygulanabilirliğini tartışır. Yaklaşık 40.000 yazılım
+  patentine ve tasarım çözümüne dayanan, 21 parametreli bir yazılım çelişki matrisini ve ilkelerin
+  kullanım sıklığını tanıtır.
+
+**Çözümümüzle ilişkisi.** Bu eşleştirme sonradan kurulmuş bir benzetmedir. Makalelerde çoklu model
+oylaması geçmez. Çözümün dayandığı ayırma ilkeleri (koşulda ve sistem seviyesinde ayırma) bu üç
+makalede değil, yukarıdaki MATRIZ ve Bukhman kaynaklarında anlatılır.
+
+- **Çelişkinin tanımı (Mann):** Mann'ın yazılım matrisindeki parametrelerden *Accuracy* (doğruluk)
+  iyileşen parametremize karşılık gelir. *Speed* ve *Loss of Time* gecikmeye, *Amount of Data* ise
+  token ve istek yüküne karşılık gelir. Mann, yazılımdaki çelişkilerin çoğunlukla yazılımın dış dünyayla
+  arayüzünde ortaya çıktığını söyler. Bizim çelişkimiz de dış bir karar API'sine yapılan çağrıların
+  maliyetinden doğar. Matrisin bu parametre çifti için önerdiği ilke numaraları makalede verilmez; kitapta
+  yayımlanacağı belirtilir. Örnek matris çıktıları (Şekil 4–5) ise görüntü olarak basılmıştır ve metin
+  olarak okunamadı. Bu nedenle matris hücresine dayanan bir iddiada bulunmuyoruz.
+- **İlke 3, Yerel Kalite (Rea, Bölüm 1):** Tekdüze yapıdan tekdüze olmayana geçmek demektir. Strateji B
+  her vakaya aynı işlemi uygular. Strateji C ise emin olunan vakaları tek modelle, belirsiz vakaları iki
+  modelle işler. Mann'ın sıklık listesinde İlke 3, yazılımda en sık kullanılan ikinci ilkedir.
+- **İlke 1, Bölme (Rea, Bölüm 1):** Rea bu ilkeyi “sistemi özerk bileşenlere bölmek” olarak yorumlar ve
+  ortak bir amaca bağımsız çalışarak ulaşan ajanları örnek verir. İki modelin birbirinden bağımsız
+  çağrılıp sonuçlarının birleştirilmesi bu fikre karşılık gelir.
+- **İlke 23, Geri Besleme (Rea, Bölüm 2):** Rea bu ilkeyi geri başvurma ve çapraz kontrol olarak
+  tanımlar. İkinci görüş, birincil kararın yalnızca gerektiğinde ikinci bir modelle çapraz kontrol
+  edilmesidir.
+- **İlke 24, Aracı (Rea, Bölüm 2):** Oylama katmanı, modellerin olasılık dağılımları ile nihai karar
+  arasında aracı bir süreç olarak çalışır. Mann'ın sıklık listesinde İlke 24 üçüncü sıradadır.
+- **İlke 15, Dinamiklik (Rea, Bölüm 1):** Sistemin özellikleri koşullara göre değişir. İkinci görüş
+  sabit bir kurala göre değil, her vakadaki güven değerine göre istenir. Eşiğin kendisi ise ölçüm
+  sırasında sabit tutuldu.
+- **İlkelerin birleştirilmesi (Mann):** Mann, başarılı yazılım çözümlerinin çoğunun birden fazla ilkeyi
+  birleştirdiğini belirtir. Bizim çözümümüz de iki ayırma ilkesini ve yukarıdaki buluş ilkelerini
+  birlikte kullanır.
+- **Mann'ın uyarısı:** Mann, çözülmüş yazılım problemlerinde ilkeleri sonradan *görmenin*, onları yeni
+  bir problemi çözmek için *kullanmaktan* çok farklı olduğunu vurgular. Bu yüzden ölçümlerimizi ilkelerin
+  kanıtı olarak sunmuyoruz. Bu veri setinde C, B'den daha az doğru çıktı (bkz.
+  [Öncesi / Sonrası Ölçümleri](#öncesi--sonrası-ölçümleri)).
