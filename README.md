@@ -17,7 +17,7 @@
 
 ## Öncesi / Sonrası Ölçümleri
 
-**Gerçek canlı ölçüm**, 10 Aralık 2026, Windows 11, Ruby 3.4.7. Her biri 30 vakalık 5 koşu yapıldı; her koşuda
+**Gerçek canlı ölçüm**, 14 Aralık 2026 (Türkiye saatiyle 00:26; UTC 13 Aralık 21:26), Windows 11, Ruby 3.4.7. Her biri 30 vakalık 5 koşu yapıldı; her koşuda
 üç strateji aynı 30 vakayı değerlendirdi ve sıra koşudan koşuya döndürüldü. Toplam 25 HTTP çıkarım isteği
 gönderildi. Birincil model `perplexity/pplx-decider-flash-v1.3:free`, ikincil model
 `perplexity/pplx-decider-v1.3:free`, güven eşiği 0,80. Tüm sayılar
@@ -30,8 +30,8 @@ verisinden otomatik üretilir.
 | Yanıtlanan vakalarda doğruluk % | 50,0 | 69,0 | 58,6 |
 | Kapsama % | 100,0 | 96,7 | 96,7 |
 | Doğru / yanlış / çekimser | 15 / 15 / 0 | 20 / 9 / 1 | 17 / 12 / 1 |
-| Gerçek süre, 30 vaka (ms) | **299,0 ± 2,1** | 796,0 ± 23,5 | 681,5 ± 35,9 |
-| Vaka başına süre (ms, **amortize**) | 10,0 | 26,5 | 22,7 |
+| Gerçek süre, 30 vaka (ms) | **338,0 ± 32,4** | 868,6 ± 158,0 | 816,6 ± 256,3 |
+| Vaka başına süre (ms, **amortize**) | 11,3 | 29,0 | 27,2 |
 | HTTP istek / koşu | 1 | 2 | 2 |
 | Model-vaka değerlendirmesi / koşu | 30 | 60 | 40 |
 | İkinci görüş oranı | %0 | %100 | %33,3 |
@@ -42,20 +42,30 @@ Koşu bazında gerçek süreler (ms):
 
 | Strateji | r1 | r2 | r3 | r4 | r5 |
 | - | - | - | - | - | - |
-| A | 300,8 | 298,1 | 295,7 | 300,5 | 299,7 |
-| B | 779,5 | 813,5 | 795,1 | 824,5 | 767,5 |
-| C | 715,1 | 655,4 | 656,3 | 654,5 | 726,0 |
+| A | 320,0 | 378,5 | 325,1 | 364,8 | 301,4 |
+| B | 750,7 | 781,7 | 813,6 | 854,1 | 1142,8 |
+| C | 1250,5 | 690,4 | 685,4 | 842,2 | 614,7 |
 
-Doğruluk beş koşunun hepsinde aynıydı. Her iki model de aynı girdiye aynı olasılıkları döndürdü.
+Doğruluk ve her vakadaki karar beş koşunun hepsinde aynıydı. 25 isteğin 24'ü aynı girdiye aynı olasılıkları
+döndürdü. Tek istisna r3'teki B stratejisinin Flash isteğidir: 30 vakanın hepsinde farklı olasılıklar verdi
+(en büyük fark c29'da 0,287), ama hiçbir vakada en olası seçenek değişmedi.
+
+Bu benchmark daha önce 10 Aralık 2026'da da çalıştırıldı. O koşuda doğruluk, token ve istek sayıları
+aynıydı; süreler daha kısa ve daha kararlıydı (ortalama A 299,0, B 796,0, C 681,5 ms). Bu README, en son
+yapılan 14 Aralık koşusunu kullanır. 10 Aralık verileri git geçmişinde (`ca5232a`) durur.
 
 | Karşılaştırma | Doğruluk farkı | Süre | Model-vaka değerlendirmesi | Girdi token | HTTP istek |
 | - | - | - | - | - | - |
-| A → B (tek → tam oylama) | **+16,7 yp** | +%166,3 | +%100 | +%100 | +%100 |
-| B → C (tam → uyarlanabilir) | **−10,0 yp** | **−%14,4** | **−%33,3** | **−%32,3** | %0 |
-| A → C (tek → uyarlanabilir) | +6,7 yp | +%127,9 | +%33,3 | +%35,3 | +%100 |
+| A → B (tek → tam oylama) | **+16,7 yp** | +%157,0 | +%100 | +%100 | +%100 |
+| B → C (tam → uyarlanabilir) | **−10,0 yp** | −%6,0 | **−%33,3** | **−%32,3** | %0 |
+| A → C (tek → uyarlanabilir) | +6,7 yp | +%141,6 | +%33,3 | +%35,3 | +%100 |
 
-**Bulgu (karışık sonuç):** Uyarlanabilir oylama, tam oylamaya göre model değerlendirmesini %33, tokeni %32 ve
-süreyi %14 azalttı. Buna karşılık tam oylamanın doğruluk kazancının yalnızca 6,7/16,7'sini (%40) korudu.
+**Bulgu (karışık sonuç):** Uyarlanabilir oylama, tam oylamaya göre model değerlendirmesini %33 ve tokeni %32
+azalttı. Ortalama süreyi ise yalnızca %6 azalttı ve bu fark gürültü düzeyindedir. C beş koşunun dördünde
+B'den hızlıydı, ama r1'de Flash isteği 902 ms sürdüğü için C (1250,5 ms) B'den yavaştı. Ortalamalar
+arasındaki fark (52 ms), standart sapmalardan (158 ve 256 ms) çok küçüktür; bu yüzden C'nin süre avantajı bu
+ölçümle kanıtlanmış sayılmaz. Buna karşılık C, tam oylamanın doğruluk kazancının yalnızca 6,7/16,7'sini
+(%40) korudu.
 Kayıp ölçülebilir bir nedene bağlı. Birincil Flash modeli 7 vakada en az 0,80 güvenle yanıldı:
 c05, c11, c12, c16, c21, c24, c29. Eşik bu vakaları yakalayamadı. Bu nedenle bu veri setinde **en doğru
 strateji B'dir**; C ise kaynak kullanımını azaltan bir ara noktadır. Ayrıntılar
@@ -135,9 +145,10 @@ Diğer seçenekler: `--threshold 0.8`, `--max-requests N` (iki istemcinin ortak 
   gerektiriyor. C, B ile aynı sayıda HTTP isteği gönderdi (2). Tasarruf model-vaka değerlendirmesi, token ve
   süre tarafında.
 - **Gecikme karşılaştırması B'nin sıralı çalışmasına bağlı.** B iki modeli sırayla çağırır. Paralel bir B
-  muhtemelen C'den hızlı olurdu (ölçülen istek süreleri yaklaşık 317 ms ve 471 ms). Paralel B ölçülmedi.
-- **Beş koşu bağımsız örnek değil.** Modeller belirlenimci davrandı; koşular yalnızca gecikme
-  değişkenliğini ölçüyor. 30 vakalık veri setiyle istatistiksel anlamlılık iddia edilmez.
+  muhtemelen C'den hızlı olurdu (30 vakalık isteklerin ortalama süreleri: Flash 378 ms, standart model
+  532 ms). Paralel B ölçülmedi.
+- **Beş koşu bağımsız örnek değil.** Modeller neredeyse belirlenimci davrandı (25 isteğin 24'ü aynı
+  olasılıkları verdi); koşular esas olarak gecikme değişkenliğini ölçüyor. 30 vakalık veri setiyle istatistiksel anlamlılık iddia edilmez.
 - **Toplu ve tekil istekler farklı olasılık veriyor.** Örneğin c22 için Flash toplu istekte 0,448, tekil
   canlı demoda 0,491 verdi. Benchmark toplu, menü ve demo tekil istek kullanır.
 - **Ücretsiz API sınırları.** OpenRouter'ın [limit belgesine](https://openrouter.ai/docs/api/reference/limits)
@@ -145,7 +156,7 @@ Diğer seçenekler: `--threshold 0.8`, `--max-requests N` (iki istemcinin ortak 
   istek, en az 10 $ kredi almış hesaplar için 1000 istektir. Günlük sayaç 00:00 UTC'de (Türkiye saatiyle
   03:00) sıfırlanır. Bu projenin hesabı ücretsiz katmanda olduğu için günlük sınır 50 istektir. Tam
   benchmark (25 istek) bu sınırın yarısını kullanır. Geliştirme oturumunda 35 hakkın 30'u kullanıldı
-  (1 duman testi, 25 benchmark, 4 demo); 429 alınmadı. Ücretsiz uç nokta ileride kaldırılabilir.
+  (1 duman testi, 25 benchmark, 4 demo); 14 Aralık benchmark'ı ayrıca 25 istek kullandı. 429 alınmadı. Ücretsiz uç nokta ileride kaldırılabilir.
 - **Ücret doğrulaması.** Ücret üç yoldan doğrulandı: her yanıttaki `usage.cost` alanı (hepsi 0), herkese
   açık fiyat listesi (0) ve 14 Aralık 2026'da OpenRouter'ın `GET /api/v1/key` ucundan okunan anahtar
   durumu. Bu kontrol çıkarım isteği değildir ve günlük kotadan düşmez; toplam, aylık ve günlük kullanım

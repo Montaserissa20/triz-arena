@@ -1,8 +1,8 @@
 # Sunum metni — Vaka 23: Uyarlanabilir Çoklu Model Oylaması (≈5 dakika)
 
-Bu metindeki tüm sayılar 10 Aralık 2026'daki gerçek çalıştırmalardan alınmıştır. Benchmark sayıları
-[results/SUMMARY.md](../results/SUMMARY.md) dosyasındadır; canlı demo sayıları `--demo-live` çıktısından
-gelir. Sunumda yeniden çalıştırınca gecikmeler biraz farklı çıkabilir.
+Bu metindeki tüm sayılar gerçek çalıştırmalardan alınmıştır. Benchmark sayıları 14 Aralık 2026 koşusuna
+aittir ve [results/SUMMARY.md](../results/SUMMARY.md) dosyasındadır. Canlı demo sayıları 10 Aralık 2026'daki
+`--demo-live` çıktısından gelir. Sunumda yeniden çalıştırınca gecikmeler biraz farklı çıkabilir.
 
 ## 1. Çelişki (30 sn)
 
@@ -13,7 +13,7 @@ gelir. Sunumda yeniden çalıştırınca gecikmeler biraz farklı çıkabilir.
 ## 2. Neden her seferinde iki model sorun? (30 sn)
 
 > “Benchmark'ta tam oylama (B) her koşuda 60 model-vaka değerlendirmesi ve 7642 girdi tokeni harcadı.
-> Tek model (A) 30 değerlendirme ve 3821 token harcadı. Süre 299 ms'den 796 ms'ye çıktı (30 vaka). Ama
+> Tek model (A) 30 değerlendirme ve 3821 token harcadı. Ortalama süre 338 ms'den 869 ms'ye çıktı (30 vaka). Ama
 > vakaların çoğunda birinci model zaten çok emin.”
 
 ## 3. TRIZ çözümü: koşulda ayırma (45 sn)
@@ -65,14 +65,16 @@ ruby uygulama.rb --results
 | | A Tek model | B Tam oylama | C Uyarlanabilir |
 | - | - | - | - |
 | Doğruluk | %50,0 | **%66,7** | %56,7 |
-| Süre (30 vaka) | **299 ms** | 796 ms | 682 ms |
+| Ortalama süre (30 vaka) | **338 ms** | 869 ms | 817 ms |
 | Model-vaka değerlendirmesi | 30 | 60 | 40 |
 | İkinci görüş | %0 | %100 | %33,3 |
 
-> “Dürüst sonuç şu: Uyarlanabilir oylama, tam oylamaya göre değerlendirmeyi %33, tokeni %32, süreyi %14
-> azalttı. Ama doğruluk kazancının yalnızca %40'ını korudu; B'den 10 puan geride. Nedeni şu: Flash modeli
-> 7 vakada 0,80 üstü güvenle yanıldı, c16'da 0,991 ile. Güven iyi kalibre değilse koşullu ayırma bu
-> hataları göremez. Beş koşunun doğrulukları aynı, çünkü modeller belirlenimci.”
+> “Dürüst sonuç şu: Uyarlanabilir oylama, tam oylamaya göre değerlendirmeyi %33 ve tokeni %32 azalttı.
+> Ortalama süre yalnızca %6 azaldı ve bu fark gürültü düzeyinde: C beş koşunun dördünde daha hızlıydı, ama
+> bir koşuda tek bir yavaş istek yüzünden B'den yavaştı. Doğruluk tarafında C, kazancın yalnızca %40'ını
+> korudu; B'den 10 puan geride. Nedeni şu: Flash modeli 7 vakada 0,80 üstü güvenle yanıldı, c16'da 0,991
+> ile. Güven iyi kalibre değilse koşullu ayırma bu hataları göremez. Beş koşunun doğrulukları aynı, çünkü
+> modeller neredeyse belirlenimci: 25 isteğin 24'ü aynı olasılıkları verdi.”
 
 ## 6. Sınırlamalar (30 sn)
 
@@ -81,4 +83,4 @@ ruby uygulama.rb --results
 - Toplu istek nedeniyle C, B ile aynı sayıda HTTP isteği gönderiyor (2).
 - B sıralı çalışıyor; paralel B ölçülmedi.
 - Veri seti 30 vakadan oluşuyor; istatistiksel anlamlılık iddiası yok.
-- Ücretsiz API'nin hız sınırları belgelenmemiş.
+- Ücretsiz modeller dakikada 20, günde 50 istekle sınırlı; tam benchmark günlük hakkın yarısını kullanıyor.
