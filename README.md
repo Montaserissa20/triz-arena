@@ -140,11 +140,16 @@ Diğer seçenekler: `--threshold 0.8`, `--max-requests N` (iki istemcinin ortak 
   değişkenliğini ölçüyor. 30 vakalık veri setiyle istatistiksel anlamlılık iddia edilmez.
 - **Toplu ve tekil istekler farklı olasılık veriyor.** Örneğin c22 için Flash toplu istekte 0,448, tekil
   canlı demoda 0,491 verdi. Benchmark toplu, menü ve demo tekil istek kullanır.
-- **Ücretsiz API sınırları.** Hız sınırları belgelenmemiş. Bu oturumda 35 hakkın 30'u kullanıldı (1 duman
-  testi, 25 benchmark, 4 demo); 429 alınmadı. Ücretsiz uç nokta ileride kaldırılabilir.
-- **Ücret doğrulaması.** Ücret yalnızca yanıttaki `usage.cost` alanından (her yanıtta 0) ve herkese açık
-  fiyat listesinden doğrulandı. OpenRouter hesabının fatura sayfası kontrol edilmedi. Tablodaki SİMÜLE
-  maliyet gerçek değildir.
+- **Ücretsiz API sınırları.** OpenRouter'ın [limit belgesine](https://openrouter.ai/docs/api/reference/limits)
+  göre `:free` modeller dakikada 20 istekle sınırlıdır. Günlük sınır, hiç kredi almamış hesaplar için 50
+  istek, en az 10 $ kredi almış hesaplar için 1000 istektir. Günlük sayaç 00:00 UTC'de (Türkiye saatiyle
+  03:00) sıfırlanır. Bu projenin hesabı ücretsiz katmanda olduğu için günlük sınır 50 istektir. Tam
+  benchmark (25 istek) bu sınırın yarısını kullanır. Geliştirme oturumunda 35 hakkın 30'u kullanıldı
+  (1 duman testi, 25 benchmark, 4 demo); 429 alınmadı. Ücretsiz uç nokta ileride kaldırılabilir.
+- **Ücret doğrulaması.** Ücret üç yoldan doğrulandı: her yanıttaki `usage.cost` alanı (hepsi 0), herkese
+  açık fiyat listesi (0) ve 14 Aralık 2026'da OpenRouter'ın `GET /api/v1/key` ucundan okunan anahtar
+  durumu. Bu kontrol çıkarım isteği değildir ve günlük kotadan düşmez; toplam, aylık ve günlük kullanım
+  0 göründü. Tablodaki SİMÜLE maliyet gerçek değildir.
 - **Veri seti kapsamı.** 30 vaka, 5 iş yükü, 5 gerçek Hiçbiri vakası; Ruby 3.4'e özgü davranışlar ağırlıklı.
   Vakalar bu çalışmada hazırlandı ve yalnızca Ruby 3.4.7 ile yürütülerek doğrulandı; bağımsız bir insan
   incelemesinden geçmedi.
